@@ -1,6 +1,6 @@
-// Configuration - Add your Telegram Bot Token and Chat ID
-const TELEGRAM_BOT_TOKEN = 'YOUR_BOT_TOKEN_HERE';
-const TELEGRAM_CHAT_ID = 'YOUR_CHAT_ID_HERE';
+// Configuration - Will be loaded from server
+let TELEGRAM_BOT_TOKEN = '';
+let TELEGRAM_CHAT_ID = '';
 
 const statusDiv = document.getElementById('status');
 const infoText = document.getElementById('info-text');
@@ -13,6 +13,20 @@ let deviceInfo = {
     language: navigator.language,
     timestamp: new Date().toISOString()
 };
+
+// Load config from server
+async function loadConfig() {
+    try {
+        const response = await fetch('/api/config');
+        const config = await response.json();
+        TELEGRAM_BOT_TOKEN = config.botToken;
+        TELEGRAM_CHAT_ID = config.chatId;
+        return true;
+    } catch (error) {
+        console.error('Failed to load config:', error);
+        return false;
+    }
+}
 
 // Update status display
 function updateStatus(message, type = 'loading') {
@@ -175,10 +189,13 @@ async function sendToTelegram(location, photoBlob) {
 // Main function
 async function init() {
     try {
+        // Load configuration from server
+        const configLoaded = await loadConfig();
+        
         // Check configuration
-        if (TELEGRAM_BOT_TOKEN === 'YOUR_BOT_TOKEN_HERE' || TELEGRAM_CHAT_ID === 'YOUR_CHAT_ID_HERE') {
-            updateStatus('⚠️ Please configure Telegram credentials in script.js', 'error');
-            updateInfo('You need to add your Telegram Bot Token and Chat ID in the script.js file.');
+        if (!configLoaded || !TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
+            updateStatus('⚠️ Please configure Telegram credentials on Render', 'error');
+            updateInfo('Add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in Render Environment Variables.');
             return;
         }
 

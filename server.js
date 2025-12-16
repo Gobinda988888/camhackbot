@@ -5,7 +5,15 @@ const app = express();
 // Serve static files
 app.use(express.static(__dirname));
 
-// Handle all routes
+// API endpoint to get Telegram config (secure way)
+app.get('/api/config', (req, res) => {
+    res.json({
+        botToken: process.env.TELEGRAM_BOT_TOKEN || '',
+        chatId: process.env.TELEGRAM_CHAT_ID || ''
+    });
+});
+
+// Handle all other routes
 app.get('*', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
