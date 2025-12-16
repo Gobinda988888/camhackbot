@@ -1,0 +1,15 @@
+{
+  "name": "phone-security-tracker",
+  "version": "1.0.0",
+  "description": "Phone security tracker with camera and location",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["security", "tracker", "telegram"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
